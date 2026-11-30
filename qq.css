@@ -1,0 +1,250 @@
+/* 参考画面的逻辑宽度为 390px；em 沿用手机画布的比例，状态栏仍按设备对齐。 */
+.phone[data-template="qq"] .app {
+  --qq-header-height: 6.066667em;
+  --qq-header-blur: 25px;
+}
+.phone[data-template="qq"][data-device="iphone"] .app { --qq-header-height: 112px; }
+/* 消息列表延伸到标题栏下方。列表的顶部内边距给第一条消息留出空间。 */
+.phone[data-template="qq"] .app-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--qq-header-height);
+  background: rgb(238 238 240 / 85%);
+  -webkit-backdrop-filter: blur(var(--qq-header-blur));
+  backdrop-filter: blur(var(--qq-header-blur));
+  color: #131313;
+}
+.phone[data-template="qq"] .status { --edit-ink: #111; }
+.phone[data-device="android"][data-template="qq"] .status { --edit-ink: #404040; }
+.status-right .qq-signal { width: 3em; height: 1.04em; align-self: center; }
+.qq-navigation {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.93em;
+  display: flex;
+  align-items: center;
+  gap: .78em;
+  padding-inline: .94em 1.42em;
+  box-shadow: inset 0 -1px rgb(0 0 0 / 4%);
+}
+.qq-back { width: .8em; }
+.qq-menu { width: 1.33em; margin-inline-start: auto; }
+.qq-title {
+  min-width: 1em;
+  min-height: 1.4em;
+  max-width: calc(100% - 5em);
+  text-align: start;
+  font-size: 1.13em;
+  font-weight: 600;
+}
+.qq-title > .edit-value, .qq-time > .edit-value, .qq-message-text { display: block; }
+.qq-title-text, .qq-sender-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qq-editable { position: relative; }
+.qq-editable:is(:hover, :focus-visible, [aria-expanded="true"]) { z-index: 1; }
+.qq-history {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1em .8em .8em;
+  padding-block-start: calc(var(--qq-header-height) + 1em);
+  scroll-padding-block-start: var(--qq-header-height);
+  background: #f0f0f2;
+  scrollbar-width: none;
+}
+.qq-history::-webkit-scrollbar { display: none; }
+.qq-row { display: flex; align-items: flex-start; gap: .53em; container-type: inline-size; --bubble-max: calc(100cqi - 5.6em); }
+.qq-row + .qq-row { margin-top: 1.33em; }
+.qq-row[data-side="right"] { flex-direction: row-reverse; }
+.qq-time, .qq-bubble, .qq-picture { touch-action: none; user-select: none; cursor: grab; }
+.qq-time {
+  display: block;
+  width: fit-content;
+  margin: 2em auto;
+  min-width: 3em;
+  min-height: 1lh;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #858995;
+  font-size: .8em;
+}
+.qq-history:has([data-dragging]) { overflow-anchor: none; cursor: grabbing; }
+.qq-history > [data-dragging] { opacity: 0; pointer-events: none; }
+.qq-time[data-remove-visible]::before { content: ""; position: absolute; inset: -5px 100% 0 auto; width: 6px; }
+.qq-drag-preview {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 6;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.qq-drag-preview:is(.qq-row, .qq-time) { margin: 0; }
+.qq-time.qq-drag-preview {
+  border-radius: var(--site-control-radius);
+  background: white;
+  box-shadow: 0 0 0 4px white, 0 3px 12px rgb(0 0 0 / 18%);
+}
+.qq-bubble, .qq-picture { font-size: 1.07em; border-radius: .6em; }
+.qq-picture {
+  max-width: calc(var(--bubble-max) * .75);
+  max-height: calc(var(--bubble-max) * .75);
+  width: auto;
+  height: auto;
+}
+.qq-avatar {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 2.67em;
+  height: 2.67em;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: white;
+}
+.qq-avatar > * { grid-area: 1 / 1; }
+.qq-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(calc(2px * var(--edit-active, 0)));
+}
+.qq-avatar svg {
+  color: white;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%));
+  opacity: var(--edit-active, 0);
+  z-index: 1;
+}
+.qq-bubble {
+  display: block;
+  min-height: 2.47em;
+  min-width: 1.6em;
+  max-width: var(--bubble-max);
+  padding: .56em .6em;
+  text-align: start;
+  color: #141414;
+  background-color: rgb(var(--bubble-rgb, 255 255 255) / calc(1 - var(--edit-active, 0)));
+  line-height: 1.28;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.qq-row[data-side="right"] .qq-bubble { --bubble-rgb: 0 153 255; color: var(--edit-ink, white); }
+.qq-address { text-decoration: underline; color: #23478b; }
+.qq-composer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  padding: .65em 1em;
+  /* 输入栏底部的留白随画布比例缩放。 */
+  padding-block-end: 2.5em;
+  background: #f8f8fa;
+}
+.qq-input-surface {
+  flex: 1;
+  min-width: 0;
+  height: 3.07em;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  border-radius: .27em;
+  background: white;
+}
+.qq-sender {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: var(--site-control-padding-inline);
+  color: var(--site-ink-on-light);
+  font-family: var(--site-font-family);
+  font-weight: var(--site-font-weight);
+  font-size: var(--site-font-size);
+}
+.qq-sender > .edit-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-icon-gap);
+  max-width: 100%;
+}
+.qq-sender-icon { flex: none; }
+.qq-sender, .qq-avatar svg { zoom: calc(1 / var(--preview-zoom, 1)); }
+@media (any-hover: hover) {
+  .qq-input-surface:not(:hover):not(:focus-within):not(:has([aria-expanded="true"])) .qq-sender {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.qq-send-button {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 5px 12px;
+  background: var(--site-ink);
+  color: var(--site-bg);
+}
+.qq-mic { width: 1.33em; }
+.qq-smile, .qq-plus { width: 1.73em; }
+.qq-plus .edit-value, .qq-plus img { display: block; width: 100%; border-radius: 50%; }
+.qq-plus .edit-value::before {
+  inset: calc(0px - var(--site-control-padding-block));
+  border-radius: 50%;
+  corner-shape: round;
+}
+.popover:has(#chatActions-fields:not([hidden])) { width: max-content; }
+
+.qq-avatar-crop {
+  width: min(480px, calc(100% - 24px));
+  padding: 16px;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-control-radius);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
+}
+.qq-avatar-crop::backdrop { background: rgb(0 0 0 / 35%); }
+.qq-avatar-crop h2 { font: inherit; margin-bottom: 12px; }
+/* 弹窗显示后，Cropper 根据这块固定尺寸的区域测量图片和裁切框。 */
+.qq-avatar-crop-stage {
+  height: min(360px, 52dvh);
+  overflow: hidden;
+  border-radius: var(--site-field-radius);
+  background: var(--site-group);
+}
+.qq-avatar-crop-stage > img { display: block; max-width: 100%; max-height: 100%; }
+.qq-avatar-crop-error { margin-top: 8px; color: var(--site-error); }
+.qq-avatar-crop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.qq-avatar-crop-actions button {
+  padding: 6px 12px;
+  border-radius: var(--site-control-radius);
+  background: var(--site-group);
+}
+.qq-avatar-crop-actions button[type="submit"] { background: var(--site-ink); color: var(--site-bg); }
+:root[data-theme="dark"] :is(.qq-send-button, .qq-avatar-crop-actions button[type="submit"]) {
+  background: var(--site-surface);
+  color: var(--site-ink);
+}
+.qq-avatar-crop-actions button:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 2px; }
+.qq-avatar-crop-actions button:disabled { opacity: .5; cursor: default; }
+
+.editor textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  min-height: 4em;
+  padding: 5px 8px;
+  border: 1px solid var(--site-control-line);
+  font: inherit;
+  color: inherit;
+  background: var(--site-surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qq-sender { transition: opacity var(--motion-fade); }
+  .qq-bubble { transition: color var(--motion-fade), background-color var(--motion-fade); }
+  .qq-avatar img { transition: filter var(--motion-fade); }
+  .qq-avatar svg { transition: opacity var(--motion-fade); }
+  .phone:not(.screenshot-source) :is(.qq-history, .records):not([hidden]) { animation: template-enter var(--motion-pop) var(--spring); }
+}
+@keyframes template-enter { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: none; } }

@@ -1,0 +1,386 @@
+/* 网页主题色供标题栏、操作区和编辑器使用；手机画布使用自己的配色。 */
+:root {
+  --site-font-family: var(--system-font-family);
+  --site-font-size: 14px;
+  --site-font-weight: 400;
+  --site-icon-size: 18px;
+  --site-icon-gap: 8px;
+  --site-stack-gap: 8px;
+  --action-focus-fade-duration: .5s;
+  --site-icon-stroke-width: 1.8;
+  --site-corner-shape: squircle;
+  --site-control-height: 34px;
+  --site-control-padding-block: 5px;
+  --site-control-padding-inline: 9px;
+  --site-control-padding: var(--site-control-padding-block) var(--site-control-padding-inline);
+  --site-control-radius: 24px;
+  --site-ink-on-light: #292b30;
+  --site-bg: #f4f5f7;
+  --site-ink: var(--site-ink-on-light);
+  --site-muted: #5d626a;
+  --site-line: rgb(22 24 28 / 13%);
+  --site-hover: rgb(22 24 28 / 6%);
+  --site-group: #eaecf0;
+  --site-surface: #fff;
+  --site-glass: rgb(255 255 255 / 76%);
+  --site-control-line: rgb(0 0 0 / 20%);
+  --site-track: rgb(0 0 0 / 14%);
+  --site-charge: #fff;
+  --site-focus: #69717c;
+  --site-error: #a32b35;
+  font-family: var(--site-font-family);
+  font-size: var(--site-font-size);
+  font-weight: var(--site-font-weight);
+  color: var(--site-ink);
+  background-color: var(--site-bg);
+}
+/* 站点工具统一使用方形图标，线条颜色继承控件文字。 */
+svg[data-lucide] {
+  inline-size: var(--site-icon-size);
+  block-size: var(--site-icon-size);
+  stroke: currentColor;
+  stroke-width: var(--site-icon-stroke-width);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --site-bg: #18191b;
+  --site-ink: #eeeff1;
+  --site-muted: #b2b5bc;
+  --site-line: rgb(255 255 255 / 13%);
+  --site-hover: rgb(255 255 255 / 7%);
+  --site-group: #232528;
+  --site-surface: #373a3f;
+  --primary-button-border: #414447;
+  --primary-button-hover-border: #656b72;
+  --site-glass: rgb(37 39 43 / 86%);
+  --site-control-line: rgb(255 255 255 / 24%);
+  --site-track: #151618;
+  --site-charge: #c8cbd0;
+  --site-focus: #c4c8d0;
+  --site-error: #ffa8af;
+}
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 320px;
+}
+.titlebar {
+  --titlebar-blur: 25px;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 3;
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--site-glass);
+  -webkit-backdrop-filter: blur(var(--titlebar-blur));
+  backdrop-filter: blur(var(--titlebar-blur));
+  box-shadow: 0 1px 0 var(--site-line);
+}
+.titlebar-inner {
+  --gutter: clamp(16px, 4vw, 40px);
+  width: 100%;
+  max-width: calc(1120px + 2 * var(--gutter));
+  min-height: 60px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  /* 与 FlClash 标题栏一致：桌面组间距 20px，窄屏在媒体查询中改为 8px。 */
+  gap: 20px;
+}
+.brand {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.bar-group {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+.bar-tools { margin-inline-start: auto; }
+.page-links { grid-auto-columns: max-content; }
+.bar-group a, .bar-group button {
+  height: 34px;
+  min-width: 34px;
+  padding-inline: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--site-control-radius);
+  color: var(--site-muted);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar-group a[aria-current], .bar-group :is(a, button):hover { color: var(--site-ink); }
+.page-links a { min-width: 0; }
+.bar-group::after, .page-links::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  grid-column: 1 / 2;
+  inset: 0;
+  border-radius: var(--site-control-radius);
+  pointer-events: none;
+}
+.page-links::before {
+  width: var(--current-width, 100%);
+  translate: var(--current-left, 0px) 0;
+  top: auto;
+  height: 4px;
+  scale: .68 1;
+  border-radius: 2px;
+  background: var(--site-ink);
+}
+.page-links::after { width: var(--hover-width, 100%); translate: var(--hover-left, 0px) 0; }
+.bar-group::after { background: var(--site-hover); opacity: 0; scale: .82; }
+@media (hover: hover) {
+  .bar-group:has(> :hover)::after { opacity: 1; scale: 1; }
+  .bar-tools:has(> :nth-child(2):hover)::after { translate: calc(100% + 2px) 0; }
+}
+:root[data-theme="dark"] #theme-toggle svg { transform: rotate(180deg); }
+.titlebar :focus-visible, .device-switch input:focus-visible + span, .editor :focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: -2px;
+}
+/* 滚动区域延伸到顶栏下方，让经过顶栏的内容成为模糊背景。 */
+.pages { grid-area: 1 / 1 / 3; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; overflow: clip; }
+.site-page { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+.pages:has(#wechat:target) { grid-row: 2; }
+.pages:has(#wechat:target) .workspace, #wechat:not(:target) { display: none; }
+.construction {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--site-stack-gap);
+  opacity: .75;
+}
+.construction svg { inline-size: calc(3 * var(--site-icon-size)); block-size: calc(3 * var(--site-icon-size)); }
+.site-page[inert] { visibility: hidden; opacity: 0; pointer-events: none; }
+.device-switch, .primary-button, .site-note {
+  border-radius: var(--site-control-radius);
+}
+.editor :is(input, select, textarea, button, .battery-track) {
+  border-radius: max(0px, calc(var(--editor-radius) - var(--editor-padding)));
+}
+.device-switch label > span, .primary-button {
+  block-size: var(--site-control-height);
+}
+.device-switch label > span, .primary-button, .site-note {
+  padding: var(--site-control-padding);
+}
+/* 选中块、主按钮和页脚文字框共用底色。 */
+.device-switch::before, .primary-button, .site-note {
+  background: var(--primary-surface, var(--site-surface));
+}
+.device-switch::before, .primary-button {
+  box-shadow: var(--primary-shadow, 0 1px 2px rgb(31 35 40 / 10%));
+}
+.device-switch {
+  border: 0;
+  background: var(--site-group);
+}
+.primary-button:hover { border-color: var(--primary-button-hover-border, #b7c0c9); }
+
+.preview-actions {
+  /* 按钮组展开和收起共用这两个时长：位移与缩放走弹簧，透明度和表面颜色走淡变。 */
+  --action-focus-motion-duration: .9s;
+  --action-label-offset: 0px;
+  --action-icon-scale: 1;
+  --action-icon-opacity: 1;
+  --action-text-opacity: 1;
+  grid-area: actions;
+  position: relative;
+  isolation: isolate;
+  margin-inline-start: 16px;
+}
+.action-list {
+  /* 最宽的按钮决定容器宽度，其余按钮填满同一列。 */
+  width: max-content;
+  display: grid;
+  justify-items: stretch;
+  gap: var(--site-stack-gap);
+}
+/* 鼠标离开整组后收起。Tab 聚焦时展开；纯触屏设备直接显示完整操作。 */
+@media (any-hover: hover) {
+  /* app.js 按进出两条边界更新状态，透明范围只用于测距，不会挡住旁边的按钮。 */
+  .preview-actions:not([data-pointer-near]):not(:has(:focus-visible)) {
+    --action-label-offset: calc(0px - var(--site-icon-size) - var(--site-icon-gap));
+    --action-icon-scale: .65;
+    --action-icon-opacity: 0;
+    --action-text-opacity: .65;
+    --primary-surface: transparent;
+    --primary-button-border: transparent;
+    --primary-shadow: none;
+  }
+}
+.primary-button, .secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.primary-button, .secondary-button, .site-note {
+  gap: var(--site-icon-gap);
+  text-align: start;
+  line-height: 1.55;
+}
+.action-icon {
+  display: grid;
+  justify-items: start;
+  inline-size: var(--site-icon-size);
+  flex: none;
+  opacity: var(--action-icon-opacity);
+  scale: var(--action-icon-scale);
+}
+.preview-actions button > [data-text] {
+  opacity: var(--action-text-opacity);
+  translate: var(--action-label-offset) 0;
+}
+.secondary-button {
+  padding: 6px 10px;
+  border-radius: var(--site-control-radius);
+  color: var(--site-ink);
+}
+.secondary-button:focus-visible { outline: 2px solid var(--site-focus); }
+.secondary-button:is(:focus-visible, :active) { background-color: var(--site-hover); }
+@media (hover: hover) {
+  .secondary-button:hover { background-color: var(--site-hover); }
+}
+.primary-button {
+  border: 1px solid var(--primary-button-border, #d1d9e0);
+  color: var(--site-ink);
+}
+.primary-button:focus-visible { outline: 2px solid var(--site-focus); outline-offset: 3px; }
+.primary-button:disabled { cursor: progress; }
+#preview-action-error { position: absolute; inset: 100% 0 auto; margin-top: 8px; pointer-events: none; color: var(--site-error); }
+.site-footer {
+  margin-block-end: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--site-stack-gap) * 2);
+}
+.site-note {
+  --site-note-content-opacity: 0.65;
+  display: grid;
+  grid-template-columns: var(--site-icon-size) minmax(0, 1fr);
+  align-content: center;
+  align-items: start;
+  min-block-size: var(--site-control-height);
+  inline-size: min(100%, 500px);
+  overflow-wrap: anywhere;
+}
+/* 图标居中于首行的行框，换行时保持这个位置。 */
+.site-note > svg { margin-block-start: calc((1lh - var(--site-icon-size)) / 2); }
+.site-note > :is(svg, span) { opacity: var(--site-note-content-opacity); }
+.mail-site-note { grid-template-columns: var(--site-icon-size) minmax(0, 1fr) var(--site-icon-size); align-items: center; }
+.mail-site-note > svg { margin: 0; }
+.site-note a { color: inherit; }
+.mail-site-note > [data-lang] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--site-icon-gap); }
+.contact-label, .contact-email, #copy-email svg { grid-area: 1 / 1; }
+.contact-label, #copy-email [data-lucide="check"], [data-feedback="copied"] #copy-email [data-lucide="copy"],
+.mail-site-note:not([data-feedback]) .copy-feedback { opacity: 0; visibility: hidden; }
+[data-feedback="copied"] #copy-email [data-lucide="check"] { opacity: 1; visibility: visible; }
+.copy-feedback { grid-area: 1 / 2; text-align: end; }
+#copy-email {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: calc(var(--site-icon-size) + 8px);
+  aspect-ratio: 1;
+  margin-block: -4px;
+  border-radius: max(0px, calc(var(--site-control-radius) - var(--site-control-padding-block)));
+  corner-shape: var(--site-corner-shape);
+}
+#copy-email:is(:hover, :focus-visible) { background: var(--site-hover); }
+#copy-email:active { background: var(--site-track); scale: .94; }
+@media (hover: hover) {
+  .mail-site-note:not(:hover, :has(:focus-visible), [data-feedback]) .contact-label { opacity: 1; visibility: visible; }
+  .mail-site-note:not(:hover, :has(:focus-visible), [data-feedback]) .contact-email { opacity: 0; visibility: hidden; }
+  .mail-site-note:not(:hover, :has(:focus-visible), [data-feedback]) #copy-email { opacity: 0; }
+}
+@media (max-width: 640px) {
+  .titlebar-inner { gap: 8px; padding-inline: 12px; }
+  .bar-group a, .bar-group button { padding-inline: 8px; }
+}
+@media (max-width: 380px) {
+  .titlebar-inner { flex-wrap: wrap; gap: 4px 8px; padding-block: 6px; }
+}
+/* 用原生连续曲线绘制站点控件，border-radius 同时提供常规圆角回退。 */
+@supports (corner-shape: squircle) {
+  :is(.bar-group a, .bar-group button, .device-switch, .device-switch span,
+    .primary-button, .secondary-button, .site-note, .popover, .editor, .editor :is(input, select, textarea, button),
+    .battery-track, .qq-avatar-crop, .qq-avatar-crop-stage, .qq-avatar-crop-actions button),
+  .bar-group::after, .device-switch::before, .edit-value::before {
+    corner-shape: var(--site-corner-shape);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-label, .contact-email, .copy-feedback, #copy-email svg {
+    transition: opacity var(--motion-fade), visibility var(--motion-fade);
+  }
+  #copy-email { transition: opacity var(--motion-fade), background-color var(--motion-fade), scale var(--motion-fade); }
+  /* 外层控制整组收放，内层 SVG 单独处理按钮悬停时的起跳，两种动画可同时播放。 */
+  .action-icon {
+    transition: scale var(--action-focus-motion-duration) var(--spring-pop), opacity var(--action-focus-fade-duration);
+  }
+  .preview-actions button > [data-text] {
+    transition: translate var(--action-focus-motion-duration) var(--spring-pop), opacity var(--action-focus-fade-duration);
+  }
+  .secondary-button { transition: background-color .15s; }
+  .primary-button {
+    transition: transform .6s var(--spring), translate .6s var(--spring),
+      border-color var(--action-focus-fade-duration), background-color var(--action-focus-fade-duration),
+      color var(--action-focus-fade-duration), box-shadow var(--action-focus-fade-duration);
+  }
+  .primary-button:active { transform: scale(.96); transition-duration: .12s; }
+  :root, .titlebar, .device-switch, .editor input, .editor select {
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--motion-fade);
+  }
+  .page-links::before {
+    transition: translate var(--motion-pop) var(--spring), width var(--motion-pop) var(--spring), background-color var(--motion-fade);
+  }
+  .bar-group::after {
+    transition: translate .45s var(--spring), width .45s var(--spring), scale var(--motion-pop) var(--spring-pop),
+      opacity var(--motion-fade), background-color var(--motion-fade);
+  }
+  #theme-toggle svg { transition: transform .7s var(--spring-pop); }
+  .bar-group a, .bar-group button { transition: color var(--motion-fade); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .primary-button:hover { translate: var(--pull-x, 0px) var(--pull-y, 0px); }
+  .camera-icon {
+    --jump-tilt: -12deg;
+    --landing-tilt: 3deg;
+    --rebound-tilt: -3deg;
+  }
+  /* 导出图标向下跳，两次位移取正值，挤压支点镜像到上缘。 */
+  #import-records {
+    --jump-y: 30%;
+    --rebound-y: 8%;
+    --bounce-origin-y: 15%;
+  }
+  .preview-actions button:hover .action-icon svg, #chatActions-fields button:hover svg {
+    transform-origin: 50% var(--bounce-origin-y, 85%);
+    animation: action-icon-bounce .56s ease-in-out both;
+  }
+}
+/* 第一跳压缩幅度最大，落地后的第二跳更轻；只有相机提供倾斜角度。 */
+@keyframes action-icon-bounce {
+  0%, 100% { transform: none; }
+  14% { transform: scale(1.12, .84); animation-timing-function: ease-out; }
+  42% { transform: translateY(var(--jump-y, -30%)) rotate(var(--jump-tilt, 0deg)) scale(.96, 1.06); animation-timing-function: ease-in; }
+  64% { transform: rotate(var(--landing-tilt, 0deg)) scale(1.14, .82); animation-timing-function: ease-out; }
+  78% { transform: translateY(var(--rebound-y, -8%)) rotate(var(--rebound-tilt, 0deg)); animation-timing-function: ease-in; }
+  87% { transform: scale(1.04, .96); animation-timing-function: var(--spring-pop); }
+}
